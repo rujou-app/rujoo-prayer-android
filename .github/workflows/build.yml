@@ -72,8 +72,14 @@ jobs:
             adb shell appops set com.noya.rujoo.prayer SYSTEM_ALERT_WINDOW allow || true
             adb shell appops set com.noya.rujoo.prayer SCHEDULE_EXACT_ALARM allow || true
             adb root || true
-            adb shell setprop persist.sys.timezone Africa/Cairo || true
+            sleep 3
             adb shell settings put global auto_time_zone 0 || true
+            adb shell setprop persist.sys.timezone Africa/Cairo || true
+            adb shell am broadcast -a android.intent.action.TIMEZONE_CHANGED || true
+            adb shell pkill -f com.android.systemui || true
+            sleep 8
+            echo "device tz: $(adb shell getprop persist.sys.timezone)"
+            echo "device time: $(adb shell date)"
             adb emu geo fix 31.2357 30.0444
             adb shell am start -n com.noya.rujoo.prayer/.MainActivity
             sleep 12
