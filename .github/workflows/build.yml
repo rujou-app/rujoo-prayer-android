@@ -71,6 +71,9 @@ jobs:
             adb shell pm grant com.noya.rujoo.prayer android.permission.ACCESS_FINE_LOCATION || true
             adb shell appops set com.noya.rujoo.prayer SYSTEM_ALERT_WINDOW allow || true
             adb shell appops set com.noya.rujoo.prayer SCHEDULE_EXACT_ALARM allow || true
+            adb root || true
+            adb shell setprop persist.sys.timezone Africa/Cairo || true
+            adb shell settings put global auto_time_zone 0 || true
             adb emu geo fix 31.2357 30.0444
             adb shell am start -n com.noya.rujoo.prayer/.MainActivity
             sleep 12

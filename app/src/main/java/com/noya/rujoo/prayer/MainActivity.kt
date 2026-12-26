@@ -72,7 +72,13 @@ class MainActivity : Activity() {
 
         val head = row()
         val titleCol = column()
-        titleCol.addView(text("رجوع", 30f, Pal.navy, bold = true, serif = true))
+        val mark = text("رجوع", 30f, Pal.navy, bold = true, serif = true)
+        mark.isClickable = true
+        mark.setOnLongClickListener {
+            startActivity(Intent(this, AdhanActivity::class.java))
+            true
+        }
+        titleCol.addView(mark)
         titleCol.addView(text("مواقيت الصلاة", 13f, Pal.terra))
         head.addView(titleCol, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         head.addView(text("من نويا", 11f, Pal.navySoft, gravity = Gravity.END))
@@ -119,18 +125,8 @@ class MainActivity : Activity() {
         col.addView(hairline())
         col.addView(spacer(4))
 
-        val buttons = row()
         val locate = button("تحديث الموقع", true) { askPermissions(true); locate() }
-        val preview = button("شاشة الأذان", false) {
-            startActivity(Intent(this, AdhanActivity::class.java).putExtra("label", "العصر").putExtra("time", PrayerTimes.clock(890)))
-        }
-        val lp1 = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
-        lp1.leftMargin = dp(6)
-        buttons.addView(locate, lp1)
-        val lp2 = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
-        lp2.rightMargin = dp(6)
-        buttons.addView(preview, lp2)
-        col.addView(buttons)
+        col.addView(locate, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         col.addView(spacer(16))
 
         val missing = ArrayList<String>()
