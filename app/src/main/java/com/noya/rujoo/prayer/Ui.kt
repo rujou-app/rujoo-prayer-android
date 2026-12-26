@@ -81,7 +81,7 @@ fun Context.hairline(): View {
 }
 
 /** زر بسيط: كحلي مليان أو كريمي بإطار. */
-fun Context.button(label: String, filled: Boolean, onClick: () -> Unit): TextView {
+fun Context.button(label: String, filled: Boolean, onClick: () -> Unit = {}): TextView {
     val b = text(label, 16f, if (filled) Pal.cream else Pal.navy, bold = false, gravity = Gravity.CENTER)
     b.setPadding(dp(18), dp(14), dp(18), dp(14))
     b.background = if (filled) roundRect(Pal.navy, dp(14))
