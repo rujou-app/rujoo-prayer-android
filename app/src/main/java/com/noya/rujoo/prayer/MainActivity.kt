@@ -79,7 +79,7 @@ class MainActivity : Activity() {
         col.addView(head)
         col.addView(spacer(6))
 
-        val cal = Calendar.getInstance()
+        val cal = Calendar.getInstance(java.util.TimeZone.getTimeZone(Store.tz(this)))
         val fmt = SimpleDateFormat("EEEE d MMMM yyyy", Locale("ar", "EG"))
         col.addView(text(PrayerTimes.toArabicDigits(fmt.format(cal.time)) + " · " + Store.place(this), 13f, Pal.navySoft))
         col.addView(spacer(18))

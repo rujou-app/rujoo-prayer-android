@@ -2,6 +2,7 @@ package com.noya.rujoo.prayer
 
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.acos
 import kotlin.math.asin
 import kotlin.math.atan
@@ -111,7 +112,8 @@ object PrayerTimes {
         fun local(h: Double): Int {
             if (h.isNaN()) return -1
             val v = fixHour(h + tzHours - lng / 15.0)
-            return (v * 60.0).roundToInt()
+            // بنقرّب لفوق: الوقت المعروض ما يسبقش الوقت الحقيقي أبداً
+            return ceil(v * 60.0 - 1e-6).toInt()
         }
 
         val fajr = local(angleTime(p.fajr, 5.0, true))
