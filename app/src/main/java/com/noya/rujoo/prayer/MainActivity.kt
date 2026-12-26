@@ -85,7 +85,7 @@ class MainActivity : Activity() {
         col.addView(spacer(18))
 
         val times = Adhan.today(this)
-        val now = Adhan.nowMinutes()
+        val now = Adhan.nowMinutes(this)
         val next = PrayerTimes.next(times, now)
 
         // كارت الصلاة الجاية
@@ -209,7 +209,8 @@ class MainActivity : Activity() {
             val d = abs(clat - lat) + abs(clng - lng)
             if (d < bestD) { bestD = d; name = n }
         }
-        Store.saveLocation(this, lat, lng, if (bestD < 0.6) name else "موقعك الحالي")
+        val tz = if (bestD < 0.6) "Africa/Cairo" else java.util.TimeZone.getDefault().id
+        Store.saveLocation(this, lat, lng, if (bestD < 0.6) name else "موقعك الحالي", tz)
         Adhan.scheduleAll(this)
         build()
     }

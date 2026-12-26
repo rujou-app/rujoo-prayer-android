@@ -31,9 +31,9 @@ class AdhanActivity : Activity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         window.statusBarColor = Pal.navy
 
-        val next = PrayerTimes.next(Adhan.today(this), Adhan.nowMinutes())
-        val label = intent.getStringExtra("label") ?: next?.label ?: "الصلاة"
-        val time = intent.getStringExtra("time") ?: (next?.let { PrayerTimes.clock(it.minutes) } ?: "")
+        val nl = Adhan.nextLabelTime(this)
+        val label = intent.getStringExtra("label") ?: nl.first
+        val time = intent.getStringExtra("time") ?: nl.second
         build(label, time)
         if (Store.adhanOn(this)) playSound()
         Handler(Looper.getMainLooper()).postDelayed({ finish() }, 3 * 60 * 1000L)

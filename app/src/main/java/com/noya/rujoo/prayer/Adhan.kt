@@ -25,6 +25,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.LinearLayout
 import java.util.Calendar
+import java.util.TimeZone
 
 object Store {
     private const val FILE = "rujoo_prayer"
@@ -36,9 +37,11 @@ object Store {
     fun place(c: Context): String = prefs(c).getString("place", "القاهرة") ?: "القاهرة"
     fun method(c: Context): Int = prefs(c).getInt("method", PrayerTimes.METHOD_EGYPT)
     fun adhanOn(c: Context): Boolean = prefs(c).getBoolean("adhan", true)
+    fun tz(c: Context): String = prefs(c).getString("tz", "Africa/Cairo") ?: "Africa/Cairo"
 
-    fun saveLocation(c: Context, lat: Double, lng: Double, place: String) {
-        prefs(c).edit().putFloat("lat", lat.toFloat()).putFloat("lng", lng.toFloat()).putString("place", place).apply()
+    fun saveLocation(c: Context, lat: Double, lng: Double, place: String, tz: String) {
+        prefs(c).edit().putFloat("lat", lat.toFloat()).putFloat("lng", lng.toFloat())
+            .putString("place", place).putString("tz", tz).apply()
     }
 
     fun save(c: Context, key: String, value: Any) {
@@ -56,7 +59,7 @@ object Adhan {
     const val CHANNEL = "adhan"
     const val ONGOING = "next_prayer"
 
-    fun today(c: Context, cal: Calendar = Calendar.getInstance()): List<PrayerTimes.Time> {
+    fun today(c: Context, cal: Calendar = Calendar.getInstance(TimeZone.getTimeZone(Store.tz(c)))): List<PrayerTimes.Time> {
         val tz = cal.timeZone.getOffset(cal.timeInMillis).toDouble() / 3600000.0
         return PrayerTimes.forDate(
             cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH),
@@ -64,9 +67,19 @@ object Adhan {
         )
     }
 
-    fun nowMinutes(): Int {
-        val c = Calendar.getInstance()
-        return c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE)
+    fun nowMinutes(c: Context): Int {
+        val cal = Calendar.getInstance(TimeZone.getTimeZone(Store.tz(c)))
+        return cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
+    }
+
+    /** اسم ووقت الصلاة الجاية (لو خلص النهارده يبقى فجر بكرة). */
+    fun nextLabelTime(c: Context): Pair<String, String> {
+        val n = PrayerTimes.next(today(c), nowMinutes(c))
+        if (n != null) return Pair(n.label, PrayerTimes.clock(n.minutes))
+        val cal = Calendar.getInstance(TimeZone.getTimeZone(Store.tz(c)))
+        cal.add(Calendar.DAY_OF_YEAR, 1)
+        val f = today(c, cal).first()
+        return Pair(f.label, PrayerTimes.clock(f.minutes))
     }
 
     fun channel(c: Context) {
@@ -106,12 +119,12 @@ object Adhan {
         channel(c)
         var code = 100
         for (dayOffset in 0..1) {
-            val cal = Calendar.getInstance()
+            val cal = Calendar.getInstance(TimeZone.getTimeZone(Store.tz(c)))
             cal.add(Calendar.DAY_OF_YEAR, dayOffset)
             val times = today(c, cal)
             for (t in times) {
                 if (t.key == "sunrise" || t.minutes < 0) continue
-                val at = Calendar.getInstance()
+                val at = Calendar.getInstance(TimeZone.getTimeZone(Store.tz(c)))
                 at.add(Calendar.DAY_OF_YEAR, dayOffset)
                 at.set(Calendar.HOUR_OF_DAY, t.minutes / 60)
                 at.set(Calendar.MINUTE, t.minutes % 60)
@@ -231,10 +244,8 @@ class NextPrayerService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         Adhan.channel(this)
         Adhan.scheduleAll(this)
-        val times = Adhan.today(this)
-        val next = PrayerTimes.next(times, Adhan.nowMinutes())
-        val title = if (next != null) "الصلاة القادمة: " + next.label + " " + PrayerTimes.clock(next.minutes)
-        else "الصلاة القادمة: الفجر " + PrayerTimes.clock(times.firstOrNull()?.minutes ?: -1)
+        val nl = Adhan.nextLabelTime(this)
+        val title = "الصلاة القادمة: " + nl.first + " " + nl.second
         val open = PendingIntent.getActivity(
             this, 3, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
